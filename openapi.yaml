@@ -38,21 +38,33 @@ paths:
                 type: string
               icon_url:
                 type: string
-        '400': &id002
+        '400':
           description: Bad request
-          schema: &id001
+          schema:
             type: object
             properties:
               error:
                 type: string
             required:
             - error
-        '404': &id003
+        '404':
           description: Not found
-          schema: *id001
-        '502': &id004
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
+        '502':
           description: Backend or external API failure
-          schema: *id001
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
       parameters:
       - name: city
         in: query
@@ -96,9 +108,33 @@ paths:
                 type: string
               image_mime:
                 type: string
-        '400': *id002
-        '404': *id003
-        '502': *id004
+        '400':
+          description: Bad request
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
+        '404':
+          description: Not found
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
+        '502':
+          description: Backend or external API failure
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
       parameters:
       - name: body
         in: body
@@ -138,9 +174,33 @@ paths:
                 type: string
               created_at:
                 type: string
-        '400': *id002
-        '404': *id003
-        '502': *id004
+        '400':
+          description: Bad request
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
+        '404':
+          description: Not found
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
+        '502':
+          description: Backend or external API failure
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
       parameters:
       - name: body
         in: body
@@ -174,7 +234,7 @@ paths:
           description: Saved items
           schema:
             type: array
-            items: &id005
+            items:
               type: object
               properties:
                 id:
@@ -187,9 +247,33 @@ paths:
                   type: string
                 created_at:
                   type: string
-        '400': *id002
-        '404': *id003
-        '502': *id004
+        '400':
+          description: Bad request
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
+        '404':
+          description: Not found
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
+        '502':
+          description: Backend or external API failure
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
     options:
       summary: CORS preflight
       operationId: optionsHistory
@@ -211,13 +295,48 @@ paths:
       responses:
         '200':
           description: Saved item
-          schema: *id005
-        '400': *id002
-        '404': *id003
-        '502': *id004
-      parameters: &id007
-      - &id006
-        name: id
+          schema:
+            type: object
+            properties:
+              id:
+                type: string
+              title:
+                type: string
+              prompt:
+                type: string
+              text:
+                type: string
+              created_at:
+                type: string
+        '400':
+          description: Bad request
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
+        '404':
+          description: Not found
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
+        '502':
+          description: Backend or external API failure
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
+      parameters:
+      - name: id
         in: path
         required: true
         type: string
@@ -231,12 +350,51 @@ paths:
       responses:
         '200':
           description: Updated item
-          schema: *id005
-        '400': *id002
-        '404': *id003
-        '502': *id004
+          schema:
+            type: object
+            properties:
+              id:
+                type: string
+              title:
+                type: string
+              prompt:
+                type: string
+              text:
+                type: string
+              created_at:
+                type: string
+        '400':
+          description: Bad request
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
+        '404':
+          description: Not found
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
+        '502':
+          description: Backend or external API failure
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
       parameters:
-      - *id006
+      - name: id
+        in: path
+        required: true
+        type: string
       - name: body
         in: body
         required: true
@@ -257,10 +415,38 @@ paths:
       responses:
         '204':
           description: Deleted
-        '400': *id002
-        '404': *id003
-        '502': *id004
-      parameters: *id007
+        '400':
+          description: Bad request
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
+        '404':
+          description: Not found
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
+        '502':
+          description: Backend or external API failure
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
+      parameters:
+      - name: id
+        in: path
+        required: true
+        type: string
     options:
       summary: CORS preflight
       operationId: optionsHistoryItem
@@ -271,6 +457,11 @@ paths:
       responses:
         '204':
           description: Preflight accepted
+      parameters:
+      - name: id
+        in: path
+        required: true
+        type: string
   /history/{id}/image:
     get:
       summary: Download saved image
@@ -284,10 +475,38 @@ paths:
           description: Image bytes
           schema:
             type: file
-        '400': *id002
-        '404': *id003
-        '502': *id004
-      parameters: *id007
+        '400':
+          description: Bad request
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
+        '404':
+          description: Not found
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
+        '502':
+          description: Backend or external API failure
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
+      parameters:
+      - name: id
+        in: path
+        required: true
+        type: string
     options:
       summary: CORS preflight
       operationId: optionsHistoryImage
@@ -298,3 +517,8 @@ paths:
       responses:
         '204':
           description: Preflight accepted
+      parameters:
+      - name: id
+        in: path
+        required: true
+        type: string
