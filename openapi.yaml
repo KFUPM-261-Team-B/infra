@@ -520,3 +520,41 @@ paths:
         in: path
         required: true
         type: string
+  /graphql:
+    post:
+      summary: Execute GraphQL queries and mutations
+      operationId: executeGraphQL
+      x-google-backend: &id001
+        address: https://graphql-767229123026.us-central1.run.app
+        path_translation: APPEND_PATH_TO_ADDRESS
+        disable_auth: true
+        deadline: 60.0
+      parameters:
+      - name: body
+        in: body
+        required: true
+        schema:
+          type: object
+          properties:
+            query:
+              type: string
+            variables:
+              type: object
+          required:
+          - query
+      responses:
+        '200':
+          description: GraphQL response
+          schema:
+            type: object
+        '400':
+          description: Invalid GraphQL request
+        '502':
+          description: Backend error
+    options:
+      summary: GraphQL CORS preflight
+      operationId: optionsGraphQL
+      x-google-backend: *id001
+      responses:
+        '204':
+          description: CORS preflight accepted
