@@ -1,0 +1,562 @@
+swagger: '2.0'
+info:
+  title: COE558 Team B API
+  description: Weather, GenAI and image history services
+  version: 1.0.0
+schemes:
+- https
+consumes:
+- application/json
+produces:
+- application/json
+paths:
+  /weather:
+    get:
+      summary: Get current weather
+      operationId: getWeather
+      x-google-backend:
+        address: https://us-central1-kfupm-261-team-b.cloudfunctions.net/s1-weather
+        path_translation: APPEND_PATH_TO_ADDRESS
+        disable_auth: true
+      responses:
+        '200':
+          description: Weather information
+          schema:
+            type: object
+            properties:
+              location:
+                type: string
+              lat:
+                type: number
+              lon:
+                type: number
+              temp_c:
+                type: number
+              condition:
+                type: string
+              description:
+                type: string
+              icon_url:
+                type: string
+        '400':
+          description: Bad request
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
+        '404':
+          description: Not found
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
+        '502':
+          description: Backend or external API failure
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
+      parameters:
+      - name: city
+        in: query
+        type: string
+      - name: lat
+        in: query
+        type: number
+      - name: lon
+        in: query
+        type: number
+    options:
+      summary: CORS preflight
+      operationId: optionsWeather
+      x-google-backend:
+        address: https://us-central1-kfupm-261-team-b.cloudfunctions.net/s1-weather
+        path_translation: APPEND_PATH_TO_ADDRESS
+        disable_auth: true
+      responses:
+        '204':
+          description: Preflight accepted
+  /generate:
+    post:
+      summary: Generate an AI image
+      operationId: generateImage
+      x-google-backend:
+        address: https://s2-genai-767229123026.us-central1.run.app
+        path_translation: APPEND_PATH_TO_ADDRESS
+        disable_auth: true
+        deadline: 60.0
+      responses:
+        '200':
+          description: Generated image
+          schema:
+            type: object
+            properties:
+              prompt:
+                type: string
+              text:
+                type: string
+              image_base64:
+                type: string
+              image_mime:
+                type: string
+        '400':
+          description: Bad request
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
+        '404':
+          description: Not found
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
+        '502':
+          description: Backend or external API failure
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
+      parameters:
+      - name: body
+        in: body
+        required: true
+        schema:
+          type: object
+          properties:
+            prompt:
+              type: string
+          required:
+          - prompt
+    options:
+      summary: CORS preflight
+      operationId: optionsGenerate
+      x-google-backend:
+        address: https://s2-genai-767229123026.us-central1.run.app
+        path_translation: APPEND_PATH_TO_ADDRESS
+        disable_auth: true
+      responses:
+        '204':
+          description: Preflight accepted
+  /history:
+    post:
+      summary: Save a generated image
+      operationId: saveHistory
+      x-google-backend:
+        address: https://s3-crud-767229123026.us-central1.run.app
+        path_translation: APPEND_PATH_TO_ADDRESS
+        disable_auth: true
+      responses:
+        '201':
+          description: Created
+          schema:
+            type: object
+            properties:
+              id:
+                type: string
+              created_at:
+                type: string
+        '400':
+          description: Bad request
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
+        '404':
+          description: Not found
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
+        '502':
+          description: Backend or external API failure
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
+      parameters:
+      - name: body
+        in: body
+        required: true
+        schema:
+          type: object
+          properties:
+            prompt:
+              type: string
+            text:
+              type: string
+            title:
+              type: string
+            image_base64:
+              type: string
+            image_mime:
+              type: string
+          required:
+          - prompt
+          - image_base64
+          - image_mime
+    get:
+      summary: List saved images
+      operationId: listHistory
+      x-google-backend:
+        address: https://s3-crud-767229123026.us-central1.run.app
+        path_translation: APPEND_PATH_TO_ADDRESS
+        disable_auth: true
+      responses:
+        '200':
+          description: Saved items
+          schema:
+            type: array
+            items:
+              type: object
+              properties:
+                id:
+                  type: string
+                title:
+                  type: string
+                prompt:
+                  type: string
+                text:
+                  type: string
+                created_at:
+                  type: string
+        '400':
+          description: Bad request
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
+        '404':
+          description: Not found
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
+        '502':
+          description: Backend or external API failure
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
+    options:
+      summary: CORS preflight
+      operationId: optionsHistory
+      x-google-backend:
+        address: https://s3-crud-767229123026.us-central1.run.app
+        path_translation: APPEND_PATH_TO_ADDRESS
+        disable_auth: true
+      responses:
+        '204':
+          description: Preflight accepted
+  /history/{id}:
+    get:
+      summary: Get a saved item
+      operationId: getHistoryItem
+      x-google-backend:
+        address: https://s3-crud-767229123026.us-central1.run.app
+        path_translation: APPEND_PATH_TO_ADDRESS
+        disable_auth: true
+      responses:
+        '200':
+          description: Saved item
+          schema:
+            type: object
+            properties:
+              id:
+                type: string
+              title:
+                type: string
+              prompt:
+                type: string
+              text:
+                type: string
+              created_at:
+                type: string
+        '400':
+          description: Bad request
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
+        '404':
+          description: Not found
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
+        '502':
+          description: Backend or external API failure
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
+      parameters:
+      - name: id
+        in: path
+        required: true
+        type: string
+    patch:
+      summary: Rename a saved item
+      operationId: renameHistoryItem
+      x-google-backend:
+        address: https://s3-crud-767229123026.us-central1.run.app
+        path_translation: APPEND_PATH_TO_ADDRESS
+        disable_auth: true
+      responses:
+        '200':
+          description: Updated item
+          schema:
+            type: object
+            properties:
+              id:
+                type: string
+              title:
+                type: string
+              prompt:
+                type: string
+              text:
+                type: string
+              created_at:
+                type: string
+        '400':
+          description: Bad request
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
+        '404':
+          description: Not found
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
+        '502':
+          description: Backend or external API failure
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
+      parameters:
+      - name: id
+        in: path
+        required: true
+        type: string
+      - name: body
+        in: body
+        required: true
+        schema:
+          type: object
+          properties:
+            title:
+              type: string
+          required:
+          - title
+    delete:
+      summary: Delete a saved item
+      operationId: deleteHistoryItem
+      x-google-backend:
+        address: https://s3-crud-767229123026.us-central1.run.app
+        path_translation: APPEND_PATH_TO_ADDRESS
+        disable_auth: true
+      responses:
+        '204':
+          description: Deleted
+        '400':
+          description: Bad request
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
+        '404':
+          description: Not found
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
+        '502':
+          description: Backend or external API failure
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
+      parameters:
+      - name: id
+        in: path
+        required: true
+        type: string
+    options:
+      summary: CORS preflight
+      operationId: optionsHistoryItem
+      x-google-backend:
+        address: https://s3-crud-767229123026.us-central1.run.app
+        path_translation: APPEND_PATH_TO_ADDRESS
+        disable_auth: true
+      responses:
+        '204':
+          description: Preflight accepted
+      parameters:
+      - name: id
+        in: path
+        required: true
+        type: string
+  /history/{id}/image:
+    get:
+      summary: Download saved image
+      operationId: getHistoryImage
+      x-google-backend:
+        address: https://s3-crud-767229123026.us-central1.run.app
+        path_translation: APPEND_PATH_TO_ADDRESS
+        disable_auth: true
+      responses:
+        '200':
+          description: Image bytes (image/png, image/jpeg or image/webp)
+        '400':
+          description: Bad request
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
+        '404':
+          description: Not found
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
+        '502':
+          description: Backend or external API failure
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+            required:
+            - error
+      parameters:
+      - name: id
+        in: path
+        required: true
+        type: string
+    options:
+      summary: CORS preflight
+      operationId: optionsHistoryImage
+      x-google-backend:
+        address: https://s3-crud-767229123026.us-central1.run.app
+        path_translation: APPEND_PATH_TO_ADDRESS
+        disable_auth: true
+      responses:
+        '204':
+          description: Preflight accepted
+      parameters:
+      - name: id
+        in: path
+        required: true
+        type: string
+  /graphql:
+    post:
+      summary: Execute GraphQL queries and mutations
+      operationId: executeGraphQL
+      x-google-backend: &id001
+        address: https://graphql-767229123026.us-central1.run.app
+        path_translation: APPEND_PATH_TO_ADDRESS
+        disable_auth: true
+        deadline: 60.0
+      parameters:
+      - name: body
+        in: body
+        required: true
+        schema:
+          type: object
+          properties:
+            query:
+              type: string
+            variables:
+              type: object
+          required:
+          - query
+      responses:
+        '200':
+          description: GraphQL response
+          schema:
+            type: object
+        '400':
+          description: Invalid GraphQL request
+        '502':
+          description: Backend error
+    options:
+      summary: GraphQL CORS preflight
+      operationId: optionsGraphQL
+      x-google-backend: *id001
+      responses:
+        '204':
+          description: CORS preflight accepted
+host: team-b-gateway-9sgkes42.uc.gateway.dev
+basePath: /
