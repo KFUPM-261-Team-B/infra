@@ -472,9 +472,7 @@ paths:
         disable_auth: true
       responses:
         '200':
-          description: Image bytes
-          schema:
-            type: file
+          description: Image bytes (image/png, image/jpeg or image/webp)
         '400':
           description: Bad request
           schema:
