@@ -1,0 +1,12 @@
+# Terraform local state and working files
+**/.terraform/
+**/*.tfstate
+**/*.tfstate.*
+**/*.tfplan
+**/crash.log
+**/crash.*.log
+
+# Local variables and credentials
+**/*.tfvars
+**/*.tfvars.json
+**/*credentials*.json
