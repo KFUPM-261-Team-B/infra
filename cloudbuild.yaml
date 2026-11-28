@@ -1,0 +1,50 @@
+substitutions:
+  _SWAGGER: us-central1-docker.pkg.dev/kfupm-261-team-b/team-b-images/swagger:${SHORT_SHA}
+
+steps:
+  - name: hashicorp/terraform:1.9.8
+    id: terraform
+    dir: terraform
+    entrypoint: sh
+    args:
+      - "-ec"
+      - |
+        terraform init -input=false
+        terraform validate
+        terraform plan -input=false -no-color -out=/tmp/infra.tfplan > /tmp/plan.txt
+        cat /tmp/plan.txt
+
+        if grep -Eq 'Plan: .* 0 to destroy\.' /tmp/plan.txt || grep -q '^No changes. Your infrastructure matches the configuration.' /tmp/plan.txt; then
+          echo "Safety check passed"
+        else
+          echo "STOP: Terraform plan is not safe"
+          exit 1
+        fi
+
+        terraform apply -input=false /tmp/infra.tfplan
+
+  - name: gcr.io/cloud-builders/docker
+    id: build-swagger
+    args: ["build", "-t", "${_SWAGGER}", "swagger-ui"]
+
+  - name: gcr.io/cloud-builders/docker
+    id: push-swagger
+    args: ["push", "${_SWAGGER}"]
+
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    id: deploy-swagger
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - team-b-swagger-ui
+      - --image
+      - "${_SWAGGER}"
+      - --region
+      - us-central1
+      - --project
+      - kfupm-261-team-b
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  dynamicSubstitutions: true
